@@ -23,11 +23,14 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                echo 'Checking Docker connection'
-                bat 'docker info'
-
                 echo 'Building Docker image'
                 bat 'docker build -t nodejs-demo-app .'
+
+                echo 'Removing previous deployment if it exists'
+                bat 'docker rm -f nodejs-demo-jenkins || exit /b 0'
+
+                echo 'Deploying application container'
+                bat 'docker run -d --name nodejs-demo-jenkins -p 3001:3000 nodejs-demo-app'
             }
         }
     }
